@@ -4,7 +4,7 @@
   var BATCH = 100;
   var PAGE = 200;
   var texts = JSON.parse(document.getElementById("pim-texts").textContent);
-  var state = { classes: [], languages: [], file: null, table: null, results: [], accepted: null, filter: "", shown: PAGE, running: null, csrf: "" };
+  var state = { classes: [], languages: [], file: null, table: null, results: [], accepted: null, filter: "", shown: PAGE, running: null, csrf: "", match: "" };
 
   function el(id) { return document.getElementById(id); }
 
@@ -175,7 +175,6 @@
   // an article number before numbers such as a price.
   function renderMatch() {
     var assigned = mapping();
-    var before = el("match").value;
     var options = [];
     var fields = currentClass().fields;
     fields.filter(function (field) { return field.type !== "number"; }).concat(fields.filter(function (field) { return field.type === "number"; })).forEach(function (field) {
@@ -184,7 +183,8 @@
     if (assigned.includes("key")) options.unshift(["key", t("Folder and key")]);
     if (assigned.includes("id")) options.unshift(["id", t("Object ID")]);
     fillSelect(el("match"), options);
-    if (options.some(function (option) { return option[0] === before; })) el("match").value = before;
+    // A choice of the user stays, a suggestion follows the columns.
+    if (options.some(function (option) { return option[0] === state.match; })) el("match").value = state.match;
     el("check").disabled = options.length === 0;
     el("match").disabled = options.length === 0;
     if (options.length === 0) fillSelect(el("match"), [["", t("Assign a key, an ID or a text field first")]]);
@@ -198,7 +198,7 @@
     if (!ready) return;
     el("decimal-field").hidden = state.table.source !== "csv";
     renderMapping();
-    el("match").replaceChildren();
+    state.match = "";
     renderMatch();
   }
 
@@ -383,6 +383,7 @@
   });
   el("sheet").addEventListener("change", function () { loadFile(el("sheet").value); });
   el("class").addEventListener("change", function () { clearResults(); render(); });
+  el("match").addEventListener("change", function () { state.match = el("match").value; });
   ["match", "mode", "decimal", "parent", "publish"].forEach(function (id) { el(id).addEventListener("change", clearResults); });
   el("pick-parent").addEventListener("click", function () {
     bridge("select", { kinds: ["object"] }).then(function (picked) {
