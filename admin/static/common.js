@@ -50,16 +50,21 @@ window.PIM = (function () {
     });
   }
 
-  function request(path, options) {
+  // send returns the response or throws the message of the server.
+  function send(path, options) {
     options = Object.assign({ credentials: "same-origin" }, options);
     options.headers = Object.assign({ "X-CSRF-Token": csrf }, options.headers);
     return fetch(API + path, options).then(function (response) {
+      if (response.ok) return response;
       return response.json().catch(function () { return {}; }).then(function (body) {
-        if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : t("The server could not finish the request."));
-        return body;
+        throw new Error(typeof body.error === "string" ? body.error : t("The server could not finish the request."));
       });
     });
   }
+
+  function request(path, options) { return send(path, options).then(function (response) { return response.json(); }); }
+
+  function file(path) { return send(path).then(function (response) { return response.blob(); }); }
 
   function post(path, body) {
     return request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -74,5 +79,5 @@ window.PIM = (function () {
 
   function openObject(id) { bridge("open", { kind: "object", id: id }, 5000).catch(function () {}); }
 
-  return { el: el, t: t, node: node, notice: notice, bridge: bridge, request: request, post: post, ready: ready, openObject: openObject };
+  return { el: el, t: t, node: node, notice: notice, bridge: bridge, request: request, file: file, post: post, ready: ready, openObject: openObject };
 })();

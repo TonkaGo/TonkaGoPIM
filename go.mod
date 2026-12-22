@@ -3,7 +3,7 @@ module github.com/TonkaGo/TonkaGoPIM
 go 1.27.5
 
 require (
-	github.com/TonkaGo/TonkaGoCore v0.2.0-beta.18
+	github.com/TonkaGo/TonkaGoCore v0.2.0-beta.19
 	github.com/xuri/excelize/v2 v2.11.1
 	golang.org/x/text v0.44.0
 )

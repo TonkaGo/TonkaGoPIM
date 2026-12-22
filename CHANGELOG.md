@@ -1,3 +1,9 @@
+## v0.2.0-beta.4
+
+Needs TonkaGoCore v0.2.0-beta.19 or later. Adds the table `pim_channels`.
+
+- Output channels: a channel names the fields and languages that an output needs. The page shows how complete the published objects are, what is missing, and exports them as CSV or JSON. Variants include the values of their product.
+
 ## v0.2.0-beta.3
 
 Needs TonkaGoCore v0.2.0-beta.18 or later.

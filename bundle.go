@@ -1,5 +1,6 @@
 // Package tonkagopim is the PIM bundle of TonkaGo: it imports objects from
-// CSV, Excel and JSON files and creates the variants of a product.
+// CSV, Excel and JSON files, creates the variants of a product and exports
+// objects for output channels.
 //
 // Register it in the project binary with
 //
@@ -17,7 +18,7 @@ import (
 )
 
 // Version of the bundle, shown in the Studio.
-const Version = "0.2.0-beta.3"
+const Version = "0.2.0-beta.4"
 
 const (
 	adminRoute       = "/admin/plugins/pim"
@@ -29,18 +30,25 @@ var BundleManifest = tonkago.BundleManifest{
 	Key:               "pim",
 	Name:              "TonkaGoPIM",
 	Version:           Version,
-	Description:       "Product data for TonkaGo: import with preview and variants",
+	Description:       "Product data for TonkaGo: import with preview, variants and output channels",
 	Permissions:       []string{permissionManage},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: permissionManage, Label: "Manage PIM"}},
 	Navigation: []tonkago.BundleNavigationItem{
 		{Key: "pim", Label: "PIM", PageLabel: "Product import", Icon: "inventory_2", Route: adminRoute, Sidebar: true, Group: "structure"},
 		{Key: "pim-variants", Label: "Product variants", Icon: "grid_on", Route: adminRoute + "/variants", Parent: "pim"},
+		{Key: "pim-channels", Label: "Output channels", Icon: "output", Route: adminRoute + "/channels", Parent: "pim"},
 	},
 	Routes: []tonkago.BundleRoute{
 		{Method: "GET", Path: adminRoute},
 		{Method: "GET", Path: adminRoute + "/variants"},
 		{Method: "GET", Path: adminRoute + "/api/product"},
 		{Method: "POST", Path: adminRoute + "/api/variants"},
+		{Method: "GET", Path: adminRoute + "/channels"},
+		{Method: "GET", Path: adminRoute + "/api/channels"},
+		{Method: "POST", Path: adminRoute + "/api/channels/save"},
+		{Method: "POST", Path: adminRoute + "/api/channels/delete"},
+		{Method: "GET", Path: adminRoute + "/api/channels/report"},
+		{Method: "GET", Path: adminRoute + "/api/channels/export"},
 		{Method: "GET", Path: adminRoute + "/api/classes"},
 		{Method: "POST", Path: adminRoute + "/api/read"},
 		{Method: "POST", Path: adminRoute + "/api/import"},
@@ -58,10 +66,14 @@ type pimBundle struct {
 	host bundle.Host
 	// reading limits how many files are unpacked at the same time.
 	reading chan struct{}
+	// exporting limits how many exports are held in memory.
+	exporting chan struct{}
 }
 
 // Bundle returns the bundle for registration with tonkago.WithBundle.
-func Bundle() tonkago.Bundle { return &pimBundle{reading: make(chan struct{}, 2)} }
+func Bundle() tonkago.Bundle {
+	return &pimBundle{reading: make(chan struct{}, 2), exporting: make(chan struct{}, 2)}
+}
 
 func (b *pimBundle) Manifest() tonkago.BundleManifest { return BundleManifest }
 

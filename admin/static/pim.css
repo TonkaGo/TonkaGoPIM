@@ -17,3 +17,7 @@
 .pim-admin #rows td { white-space: normal; }
 .pim-admin #rows input[type="text"] { width: 100%; min-width: 7rem; }
 .pim-admin .pim-problems { margin: var(--tonkago-space-1) 0 0; padding: 0; list-style: none; color: var(--tonkago-color-danger); }
+.pim-admin .pim-row-actions { text-align: right; white-space: nowrap; }
+.pim-admin .pim-rates { display: grid; gap: var(--tonkago-space-2); }
+.pim-admin .pim-rates > div { display: grid; grid-template-columns: minmax(3rem, max-content) 1fr 3.5rem; gap: var(--tonkago-space-3); align-items: center; }
+.pim-admin #gap-rows td { white-space: normal; overflow-wrap: anywhere; }

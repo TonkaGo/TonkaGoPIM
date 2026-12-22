@@ -1,0 +1,47 @@
+{{ define "content" }}
+    <section class="studio-card">
+      <header><span class="material-symbol" aria-hidden="true">output</span><h2>{{ t "Output channels" }}</h2></header>
+      <p class="hint">{{ t "A channel says which fields and languages an output needs, for example a web shop or a printed catalog. It shows what is missing and exports the published objects." }}</p>
+      <div class="data-grid-wrap" id="table" hidden><table class="data-grid">
+        <thead><tr><th>{{ t "Name" }}</th><th>{{ t "Class" }}</th><th>{{ t "Fields" }}</th><th>{{ t "Languages" }}</th><th></th></tr></thead>
+        <tbody id="channels"></tbody>
+      </table></div>
+      <p id="empty" class="hint" hidden>{{ t "There are no channels yet." }}</p>
+      <div class="plugin-actions"><button type="button" id="new" class="primary">{{ t "New channel" }}</button></div>
+    </section>
+
+    <section class="studio-card" id="edit-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">edit</span><h2 id="edit-title"></h2></header>
+      <div class="plugin-inline">
+        <label class="studio-field"><span>{{ t "Name" }}</span><input type="text" id="name" maxlength="100" autocomplete="off"></label>
+        <label class="studio-field"><span>{{ t "Class" }}</span><select id="class"></select></label>
+      </div>
+      <div class="studio-field" id="languages-field"><span>{{ t "Languages" }}</span><div id="languages" class="pim-options"></div></div>
+      <div class="data-grid-wrap"><table class="data-grid">
+        <thead><tr><th>{{ t "Field" }}</th><th>{{ t "Export" }}</th><th>{{ t "Must be filled" }}</th></tr></thead>
+        <tbody id="fields"></tbody>
+      </table></div>
+      <div class="plugin-actions">
+        <button type="button" id="save" class="primary">{{ t "Save channel" }}</button>
+        <button type="button" id="cancel">{{ t "Cancel" }}</button>
+      </div>
+    </section>
+
+    <section class="studio-card" id="report-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">fact_check</span><h2 id="report-title"></h2></header>
+      <p id="report-summary"></p>
+      <div id="gone" class="plugin-notice is-warning" hidden></div>
+      <div id="rates" class="pim-rates"></div>
+      <div class="data-grid-wrap" id="gaps" hidden><table class="data-grid">
+        <thead><tr><th>{{ t "Object" }}</th><th>{{ t "Missing" }}</th></tr></thead>
+        <tbody id="gap-rows"></tbody>
+      </table></div>
+      <p id="more" class="hint" hidden></p>
+      <p class="hint">{{ t "Only published objects that you may view count. Variants include the values of their product." }}</p>
+      <label class="checkbox"><input type="checkbox" id="only-complete"> {{ t "Export only complete objects" }}</label>
+      <div class="plugin-actions">
+        <button type="button" id="csv" class="primary">{{ t "Download CSV" }}</button>
+        <button type="button" id="json">{{ t "Download JSON" }}</button>
+      </div>
+    </section>
+{{ end }}

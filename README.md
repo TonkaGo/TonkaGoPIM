@@ -93,6 +93,20 @@ A file has at most 16 MB, 5000 rows and 200 columns.
 Empty cells change nothing, so an import cannot clear a field. Password fields cannot
 be imported, locked fields cannot be changed.
 
+## Output channels
+
+A channel describes what one output needs, for example a web shop or a printed
+catalog: a class, the fields to export, the fields that must be filled and the
+languages. Open a channel to see how complete the published objects are per
+language and what is missing.
+
+- Only published objects count, and only those that the user may view. Variants include the published values of their product.
+- The CSV file has a column `field.language` for each translated field, so the import can read it again. The columns `id`, `key` and `parent` identify the object. Texts that a spreadsheet would run as a formula start with an apostrophe.
+- Files and related objects are exported by path. An object that the user may not view stays an ID.
+- One file holds at most 64 MB. There is no public address: a download needs a Studio login with the right **Manage PIM**.
+
+A channel is a setting of this bundle. Deleting it changes no object. Channels are removed together with their class.
+
 ## Development
 
 ```bash

@@ -43,7 +43,9 @@ func TestRoutesRefuse(t *testing.T) {
 		"POST /api/product": http.StatusMethodNotAllowed, "GET /api/variants": http.StatusMethodNotAllowed, "GET /api/product": http.StatusInternalServerError,
 		"GET /nope": http.StatusNotFound, "GET /static/../bundle.go": http.StatusNotFound, "GET /static/embed.go": http.StatusNotFound,
 		// Without a host the import is not available.
-		"POST /api/import": http.StatusInternalServerError,
+		"POST /api/import": http.StatusInternalServerError, "GET /api/channels": http.StatusInternalServerError,
+		"POST /api/channels": http.StatusMethodNotAllowed, "GET /api/channels/save": http.StatusMethodNotAllowed, "GET /api/channels/delete": http.StatusMethodNotAllowed,
+		"POST /api/channels/export": http.StatusMethodNotAllowed, "POST /api/channels/report": http.StatusMethodNotAllowed,
 	} {
 		method, route, _ := strings.Cut(path, " ")
 		if got := serve(method, route, "{}").Code; got != want {

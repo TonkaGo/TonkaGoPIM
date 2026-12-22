@@ -15,6 +15,17 @@ jobs:
   test:
     name: fmt, vet, tests, vulns
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_USER: tonkago
+          POSTGRES_PASSWORD: tonkago
+          POSTGRES_DB: tonkago
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U tonkago" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://tonkago:tonkago@localhost:5432/tonkago?sslmode=disable
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

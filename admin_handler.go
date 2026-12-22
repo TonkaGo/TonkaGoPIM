@@ -26,13 +26,13 @@ const maxImportBody = 40 << 20
 
 func (b *pimBundle) serveAdmin(w http.ResponseWriter, r *http.Request) {
 	switch path := strings.Trim(strings.TrimPrefix(r.URL.Path, adminRoute), "/"); path {
-	case "", "variants":
+	case "", "variants", "channels":
 		if allowMethod(w, r, http.MethodGet) {
 			servePage(w, r, path)
 		}
 	case "static/pim.css":
 		serveStatic(w, "pim.css", "text/css; charset=utf-8")
-	case "static/common.js", "static/import.js", "static/variants.js":
+	case "static/common.js", "static/import.js", "static/variants.js", "static/channels.js":
 		serveStatic(w, strings.TrimPrefix(path, "static/"), "text/javascript; charset=utf-8")
 	case "api/classes":
 		if allowMethod(w, r, http.MethodGet) {
@@ -54,6 +54,26 @@ func (b *pimBundle) serveAdmin(w http.ResponseWriter, r *http.Request) {
 		if allowMethod(w, r, http.MethodPost) {
 			b.serveVariants(w, r)
 		}
+	case "api/channels":
+		if allowMethod(w, r, http.MethodGet) {
+			b.serveChannels(w, r)
+		}
+	case "api/channels/save":
+		if allowMethod(w, r, http.MethodPost) {
+			b.serveChannelSave(w, r)
+		}
+	case "api/channels/delete":
+		if allowMethod(w, r, http.MethodPost) {
+			b.serveChannelDelete(w, r)
+		}
+	case "api/channels/report":
+		if allowMethod(w, r, http.MethodGet) {
+			b.serveChannelReport(w, r)
+		}
+	case "api/channels/export":
+		if allowMethod(w, r, http.MethodGet) {
+			b.serveChannelExport(w, r)
+		}
 	default:
 		http.NotFound(w, r)
 	}
@@ -74,7 +94,7 @@ var scriptTextPattern = regexp.MustCompile(`\bt\(("(?:[^"\\]|\\.)*")`)
 // scriptTexts lists the English texts used in the scripts.
 var scriptTexts = sync.OnceValue(func() []string {
 	var texts []string
-	for _, name := range []string{"common.js", "import.js", "variants.js"} {
+	for _, name := range []string{"common.js", "import.js", "variants.js", "channels.js"} {
 		script, err := fs.ReadFile(pimadmin.Files, "static/"+name)
 		if err != nil {
 			panic(err)
@@ -98,6 +118,7 @@ func (p adminPage) Route() string { return strings.TrimRight(adminRoute+"/"+p.Pa
 var adminPages = []adminPage{
 	{Key: "import", Title: "Import objects", Icon: "upload_file"},
 	{Path: "variants", Key: "variants", Title: "Variants", Icon: "grid_on"},
+	{Path: "channels", Key: "channels", Title: "Output channels", Icon: "output"},
 }
 
 func servePage(w http.ResponseWriter, r *http.Request, path string) {
