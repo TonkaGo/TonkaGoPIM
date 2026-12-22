@@ -25,7 +25,7 @@ Needs TonkaGoCore v0.2.0-beta.15 or later.
 3. Give a role the right `pim.manage` under **Roles & rights**. The role also needs
    the rights to create, save and publish objects in the folders it imports into.
 
-The page is under **Extensions > PIM**.
+The page is under **Structure > PIM**.
 
 ## Import a file
 

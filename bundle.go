@@ -17,7 +17,7 @@ import (
 )
 
 // Version of the bundle, shown in the Studio.
-const Version = "0.2.0-beta.1"
+const Version = "0.2.0-beta.2"
 
 const (
 	adminRoute       = "/admin/plugins/pim"
@@ -33,7 +33,7 @@ var BundleManifest = tonkago.BundleManifest{
 	Permissions:       []string{permissionManage},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: permissionManage, Label: "Manage PIM"}},
 	Navigation: []tonkago.BundleNavigationItem{
-		{Key: "pim", Label: "PIM", Icon: "inventory_2", Route: adminRoute, Sidebar: true},
+		{Key: "pim", Label: "PIM", Icon: "inventory_2", Route: adminRoute, Sidebar: true, Group: "structure"},
 	},
 	Routes: []tonkago.BundleRoute{
 		{Method: "GET", Path: adminRoute},
