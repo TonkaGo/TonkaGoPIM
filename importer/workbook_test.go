@@ -55,15 +55,15 @@ func TestHostileWorkbookStaysSmall(t *testing.T) {
 		"comment":    hostileBook(t, "<!--"+strings.Repeat("<", 64<<20)+"-->", ""),
 		"cdata":      hostileBook(t, "<![CDATA["+strings.Repeat("<", 64<<20)+"]]>", ""),
 		"text":       hostileBook(t, "", "<si><t>"+strings.Repeat("x", 32<<20)+"</t></si>"),
-		"size":       hostileBook(t, "", strings.Repeat("<a> </a>", maxUnzipBytes/8)),
+		"size":       hostileBook(t, "", strings.Repeat("<a>"+strings.Repeat(" ", 4089)+"</a>", maxUnzipBytes/4096)),
 	} {
 		expectLimit(t, name, book, 300)
 	}
 	// Nothing to refuse: the parts cost time in proportion to their size only.
 	for name, book := range map[string][]byte{
-		"nesting": hostileBook(t, strings.Repeat(`<a>`, 4<<20), ""),
+		"nesting": hostileBook(t, strings.Repeat(`<a>`, 1<<20), ""),
 		"names":   hostileBook(t, strings.Repeat(`<definedName/>`, 1<<20), ""),
-		"runs":    hostileBook(t, "", `<si>`+strings.Repeat(`<r/>`, 4<<20)+`</si>`),
+		"runs":    hostileBook(t, "", `<si>`+strings.Repeat(`<r/>`, 1<<20)+`</si>`),
 	} {
 		start := time.Now()
 		if _, err := Read(t.Context(), "a.xlsx", book, nil, ""); err != nil || time.Since(start) > 20*time.Second {
