@@ -1,22 +1,4 @@
-<!doctype html>
-<html lang="{{ lang }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TonkaGoPIM</title>
-  <link rel="stylesheet" href="/admin/plugin-ui.css">
-  <link rel="stylesheet" href="/admin/plugins/pim/static/pim.css">
-</head>
-<body class="plugin-page">
-  <header class="page-head">
-    <span class="page-head-icon"><span class="material-symbol" aria-hidden="true">upload_file</span></span>
-    <div class="page-head-titles">
-      <h1 class="page-head-title">{{ t "Import objects" }}</h1>
-      <span class="page-head-meta">PIM {{ .Version }}</span>
-    </div>
-  </header>
-  <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
-  <main class="plugin-body pim-admin"><div class="studio-page"><div class="plugin-stack">
+{{ define "content" }}
     <section class="studio-card">
       <header><span class="material-symbol" aria-hidden="true">description</span><h2>{{ t "File" }}</h2></header>
       <div class="plugin-inline">
@@ -99,8 +81,4 @@
       </table></div>
       <button type="button" id="more" class="is-small" hidden>{{ t "Show more rows" }}</button>
     </section>
-  </div></div></main>
-  <script type="application/json" id="pim-texts">{{ .Texts }}</script>
-  <script src="/admin/plugins/pim/static/import.js"></script>
-</body>
-</html>
+{{ end }}

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -184,7 +185,7 @@ func (j *job) row(ctx context.Context, source importer.Row) (rowResult, error) {
 			continue
 		}
 		if err := j.cell(&object, col, source.Cells[i]); err != nil {
-			result.Problems = append(result.Problems, rowProblem{Field: col.Field, Message: j.message(err)})
+			result.Problems = append(result.Problems, rowProblem{Field: col.Field, Message: message(j.translate, err)})
 		}
 	}
 	if len(result.Problems) > 0 {
@@ -316,22 +317,26 @@ var fieldMessages = map[string]string{
 // failed turns an expected error into a problem of the row.
 func (j *job) failed(result rowResult, outcome bundle.ObjectImportResult, err error) (rowResult, error) {
 	result.Status, result.ID, result.Path = "error", outcome.ID, outcome.Path
-	if len(outcome.Problems) > 0 {
-		names := make([]string, 0, len(outcome.Problems))
-		for name := range outcome.Problems {
-			names = append(names, name)
-		}
-		slices.Sort(names)
-		for _, name := range names {
-			for _, code := range outcome.Problems[name] {
-				text, known := fieldMessages[code]
-				if !known {
-					text = "The value is not valid."
-				}
-				result.Problems = append(result.Problems, rowProblem{Field: name, Message: j.translate(text)})
+	var unexpected error
+	result.Problems, unexpected = problemsOf(j.translate, outcome, err)
+	return result, unexpected
+}
+
+// problemsOf explains why the core refused a row. An error that is not the
+// fault of the row comes back unchanged.
+func problemsOf(translate func(string) string, outcome bundle.ObjectImportResult, err error) ([]rowProblem, error) {
+	var problems []rowProblem
+	for _, name := range slices.Sorted(maps.Keys(outcome.Problems)) {
+		for _, code := range outcome.Problems[name] {
+			text, known := fieldMessages[code]
+			if !known {
+				text = "The value is not valid."
 			}
+			problems = append(problems, rowProblem{Field: name, Message: translate(text)})
 		}
-		return result, nil
+	}
+	if len(problems) > 0 {
+		return problems, nil
 	}
 	var own *importer.Error
 	expected := errors.As(err, &own)
@@ -339,27 +344,26 @@ func (j *job) failed(result rowResult, outcome bundle.ObjectImportResult, err er
 		expected = expected || errors.Is(err, kind)
 	}
 	if !expected {
-		return result, err
+		return nil, err
 	}
-	result.Problems = []rowProblem{{Message: j.message(err)}}
-	return result, nil
+	return []rowProblem{{Message: message(translate, err)}}, nil
 }
 
 // message translates an error of the file or of the core. The core puts
 // the kind of the error before its text.
-func (j *job) message(err error) string {
+func message(translate func(string) string, err error) string {
 	var own *importer.Error
 	if errors.As(err, &own) {
-		return fmt.Sprintf(j.translate(own.Text), own.Args...)
+		return fmt.Sprintf(translate(own.Text), own.Args...)
 	}
 	if errors.Is(err, bundle.ErrForbidden) {
-		return j.translate("You do not have the right for this.")
+		return translate("You do not have the right for this.")
 	}
 	text := err.Error()
 	for _, kind := range []error{bundle.ErrNotFound, bundle.ErrInvalid, bundle.ErrConflict} {
 		text = strings.TrimPrefix(text, kind.Error()+": ")
 	}
-	return j.translate(text)
+	return translate(text)
 }
 
 func logImport(j *job, results []rowResult) {

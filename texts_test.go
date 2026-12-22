@@ -12,8 +12,8 @@ import (
 // The calls that show a text to the user.
 var textPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\{\{-?[^}]*?\bt\s+("(?:[^"\\]|\\.)*")`),
-	regexp.MustCompile(`\b(?:t|refuse|problem|j\.translate|bundle\.Translator\(r\))\(("(?:[^"\\]|\\.)*")`),
-	regexp.MustCompile(`\b(?:Text|Label): ("(?:[^"\\]|\\.)*")`),
+	regexp.MustCompile(`\b(?:t|refuse|problem|translate|j\.translate|bundle\.Translator\(r\))\(("(?:[^"\\]|\\.)*")`),
+	regexp.MustCompile(`\b(?:Text|Label|Title|PageLabel): ("(?:[^"\\]|\\.)*")`),
 }
 
 func TestTextsAreTranslated(t *testing.T) {

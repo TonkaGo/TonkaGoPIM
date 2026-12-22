@@ -25,7 +25,7 @@ Needs TonkaGoCore v0.2.0-beta.15 or later.
 3. Give a role the right `pim.manage` under **Roles & rights**. The role also needs
    the rights to create, save and publish objects in the folders it imports into.
 
-The page is under **Structure > PIM**.
+The pages are under **Structure > Product import** and **Structure > Product variants**.
 
 ## Import a file
 
@@ -41,6 +41,24 @@ The page is under **Structure > PIM**.
 Each row is checked again when it is imported and either imported completely or not at
 all. If you cancel, the rows imported so far stay. Start the same file again: finished
 rows are then unchanged.
+
+## Create variants
+
+Variants are objects below a product of the same class. They store only what differs
+and inherit everything else, for example the description and the images.
+
+1. Turn on **Allow object inheritance** in the class. The class needs at least one
+   select field that is not translated, for example for size or colour.
+2. Choose the product under **Structure > Product variants**.
+3. Choose up to three fields and their values. The table shows every combination and
+   which variants exist already. One request can hold up to 200 variants.
+4. Publish the product before you publish its variants.
+5. Change keys, prices and other values in the table and save. All rows are checked
+   first; with a problem in one row nothing is saved.
+
+New variants are drafts unless you publish them. The page never deletes a variant.
+Creating and publishing need the same rights as in the object editor. Locked and
+translated fields are changed in the object editor.
 
 ## Files
 

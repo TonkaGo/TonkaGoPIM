@@ -1,0 +1,38 @@
+{{ define "content" }}
+    <section class="studio-card">
+      <header><span class="material-symbol" aria-hidden="true">deployed_code</span><h2>{{ t "Product" }}</h2></header>
+      <div class="plugin-actions">
+        <button type="button" id="pick">{{ t "Choose product" }}</button>
+        <strong id="product"></strong>
+      </div>
+      <p class="hint">{{ t "Variants are objects below the product. They store only what differs and take everything else from the product." }}</p>
+      <div id="inheritance" class="plugin-notice is-warning" hidden>{{ t "The class of this product does not allow object inheritance. Turn on “Allow object inheritance” in the class to use variants." }}</div>
+      <div id="no-axes" class="plugin-notice is-info" hidden>{{ t "The class has no select field with options that is not translated. Add one, for example for size or colour." }}</div>
+    </section>
+
+    <section class="studio-card" id="axes-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">tune</span><h2>{{ t "What differs" }}</h2></header>
+      <p class="hint">{{ t "Choose up to three fields and their values. The table shows every combination." }}</p>
+      <div id="axes" class="pim-axes"></div>
+      <div class="studio-field" id="columns-field">
+        <span>{{ t "Fields in the table" }}</span>
+        <div id="columns" class="pim-options"></div>
+      </div>
+    </section>
+
+    <section class="studio-card" id="matrix-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">grid_on</span><h2>{{ t "Variants" }}</h2></header>
+      <p id="empty" class="hint">{{ t "Choose a field and at least one value." }}</p>
+      <div id="too-many" class="plugin-notice is-warning" hidden>{{ printf (t "There are more than %d combinations. Choose fewer values.") .MaxVariants }}</div>
+      <div class="data-grid-wrap" id="table" hidden><table class="data-grid">
+        <thead id="head"></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="hint">{{ t "Grey values come from the product. To remove a different value again, open the variant." }}</p>
+      <label class="checkbox"><input type="checkbox" id="publish"> {{ t "Publish the saved variants" }}</label>
+      <div class="plugin-actions">
+        <button type="button" id="save" class="primary">{{ t "Save variants" }}</button>
+        <span id="summary" class="hint"></span>
+      </div>
+    </section>
+{{ end }}

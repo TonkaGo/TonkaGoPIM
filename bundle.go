@@ -1,5 +1,5 @@
 // Package tonkagopim is the PIM bundle of TonkaGo: it imports objects from
-// CSV, Excel and JSON files with a mapping of the columns and a preview.
+// CSV, Excel and JSON files and creates the variants of a product.
 //
 // Register it in the project binary with
 //
@@ -17,7 +17,7 @@ import (
 )
 
 // Version of the bundle, shown in the Studio.
-const Version = "0.2.0-beta.2"
+const Version = "0.2.0-beta.3"
 
 const (
 	adminRoute       = "/admin/plugins/pim"
@@ -29,14 +29,18 @@ var BundleManifest = tonkago.BundleManifest{
 	Key:               "pim",
 	Name:              "TonkaGoPIM",
 	Version:           Version,
-	Description:       "Product data for TonkaGo: import with mapping and preview",
+	Description:       "Product data for TonkaGo: import with preview and variants",
 	Permissions:       []string{permissionManage},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: permissionManage, Label: "Manage PIM"}},
 	Navigation: []tonkago.BundleNavigationItem{
-		{Key: "pim", Label: "PIM", Icon: "inventory_2", Route: adminRoute, Sidebar: true, Group: "structure"},
+		{Key: "pim", Label: "PIM", PageLabel: "Product import", Icon: "inventory_2", Route: adminRoute, Sidebar: true, Group: "structure"},
+		{Key: "pim-variants", Label: "Product variants", Icon: "grid_on", Route: adminRoute + "/variants", Parent: "pim"},
 	},
 	Routes: []tonkago.BundleRoute{
 		{Method: "GET", Path: adminRoute},
+		{Method: "GET", Path: adminRoute + "/variants"},
+		{Method: "GET", Path: adminRoute + "/api/product"},
+		{Method: "POST", Path: adminRoute + "/api/variants"},
 		{Method: "GET", Path: adminRoute + "/api/classes"},
 		{Method: "POST", Path: adminRoute + "/api/read"},
 		{Method: "POST", Path: adminRoute + "/api/import"},

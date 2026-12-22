@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 
@@ -25,14 +26,14 @@ const maxImportBody = 40 << 20
 
 func (b *pimBundle) serveAdmin(w http.ResponseWriter, r *http.Request) {
 	switch path := strings.Trim(strings.TrimPrefix(r.URL.Path, adminRoute), "/"); path {
-	case "":
+	case "", "variants":
 		if allowMethod(w, r, http.MethodGet) {
-			servePage(w, r)
+			servePage(w, r, path)
 		}
 	case "static/pim.css":
 		serveStatic(w, "pim.css", "text/css; charset=utf-8")
-	case "static/import.js":
-		serveStatic(w, "import.js", "text/javascript; charset=utf-8")
+	case "static/common.js", "static/import.js", "static/variants.js":
+		serveStatic(w, strings.TrimPrefix(path, "static/"), "text/javascript; charset=utf-8")
 	case "api/classes":
 		if allowMethod(w, r, http.MethodGet) {
 			b.serveClasses(w, r)
@@ -44,6 +45,14 @@ func (b *pimBundle) serveAdmin(w http.ResponseWriter, r *http.Request) {
 	case "api/import":
 		if allowMethod(w, r, http.MethodPost) {
 			b.serveImport(w, r)
+		}
+	case "api/product":
+		if allowMethod(w, r, http.MethodGet) {
+			b.serveProduct(w, r)
+		}
+	case "api/variants":
+		if allowMethod(w, r, http.MethodPost) {
+			b.serveVariants(w, r)
 		}
 	default:
 		http.NotFound(w, r)
@@ -62,24 +71,37 @@ func allowMethod(w http.ResponseWriter, r *http.Request, method string) bool {
 // scriptTextPattern matches the texts that the admin script translates.
 var scriptTextPattern = regexp.MustCompile(`\bt\(("(?:[^"\\]|\\.)*")`)
 
-// scriptTexts lists the English texts used in import.js.
+// scriptTexts lists the English texts used in the scripts.
 var scriptTexts = sync.OnceValue(func() []string {
-	script, err := fs.ReadFile(pimadmin.Files, "static/import.js")
-	if err != nil {
-		panic(err)
-	}
 	var texts []string
-	for _, match := range scriptTextPattern.FindAllSubmatch(script, -1) {
-		var text string
-		if err := json.Unmarshal(match[1], &text); err != nil {
+	for _, name := range []string{"common.js", "import.js", "variants.js"} {
+		script, err := fs.ReadFile(pimadmin.Files, "static/"+name)
+		if err != nil {
 			panic(err)
 		}
-		texts = append(texts, text)
+		for _, match := range scriptTextPattern.FindAllSubmatch(script, -1) {
+			var text string
+			if err := json.Unmarshal(match[1], &text); err != nil {
+				panic(err)
+			}
+			texts = append(texts, text)
+		}
 	}
 	return texts
 })
 
-func servePage(w http.ResponseWriter, r *http.Request) {
+// adminPage is one page of the bundle; Key names its template and script.
+type adminPage struct{ Path, Key, Title, Icon string }
+
+func (p adminPage) Route() string { return strings.TrimRight(adminRoute+"/"+p.Path, "/") }
+
+var adminPages = []adminPage{
+	{Key: "import", Title: "Import objects", Icon: "upload_file"},
+	{Path: "variants", Key: "variants", Title: "Variants", Icon: "grid_on"},
+}
+
+func servePage(w http.ResponseWriter, r *http.Request, path string) {
+	current := adminPages[slices.IndexFunc(adminPages, func(p adminPage) bool { return p.Path == path })]
 	t := bundle.Translator(r)
 	dictionary := map[string]string{}
 	for _, text := range scriptTexts() {
@@ -91,13 +113,16 @@ func servePage(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, t("Could not render template."), http.StatusInternalServerError)
 		return
 	}
-	page, err := template.New("import.html").Funcs(template.FuncMap{
+	page, err := template.New("layout.html").Funcs(template.FuncMap{
 		"t":    t,
 		"lang": func() string { return cmp.Or(r.Header.Get("X-Tonkago-Language"), "en") },
-	}).ParseFS(pimadmin.Files, "templates/import.html")
+	}).ParseFS(pimadmin.Files, "templates/layout.html", "templates/"+current.Key+".html")
 	var output bytes.Buffer
 	if err == nil {
-		err = page.Execute(&output, map[string]any{"Version": Version, "Texts": template.JS(texts), "MaxMB": importer.MaxFileBytes >> 20, "MaxRows": importer.MaxRows})
+		err = page.Execute(&output, map[string]any{
+			"Version": Version, "Texts": template.JS(texts), "Page": current, "Pages": adminPages,
+			"MaxMB": importer.MaxFileBytes >> 20, "MaxRows": importer.MaxRows, "MaxVariants": maxVariants,
+		})
 	}
 	if err != nil {
 		slog.Error("pim page", "error", err)

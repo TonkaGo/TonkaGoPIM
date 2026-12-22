@@ -1,3 +1,9 @@
+## v0.2.0-beta.3
+
+Needs TonkaGoCore v0.2.0-beta.18 or later.
+
+- Product variants: a table shows all combinations of up to three select fields, creates the missing variants and changes their values.
+
 ## v0.2.0-beta.2
 
 - The page is in the Studio menu under **Structure**, next to the classes, instead of **Extensions**.

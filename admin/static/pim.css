@@ -10,3 +10,10 @@
 .pim-admin #results td { white-space: normal; overflow-wrap: anywhere; }
 .pim-admin #results td:first-child { white-space: nowrap; }
 .pim-admin #results ul { margin: 0; padding: 0; list-style: none; }
+.pim-admin .pim-axes { display: flex; flex-wrap: wrap; gap: var(--tonkago-space-4); }
+.pim-admin .pim-axis { flex: 1 1 14rem; }
+.pim-admin .pim-axis > .checkbox { font-weight: 600; }
+.pim-admin .pim-options { display: flex; flex-wrap: wrap; gap: var(--tonkago-space-2) var(--tonkago-space-3); }
+.pim-admin #rows td { white-space: normal; }
+.pim-admin #rows input[type="text"] { width: 100%; min-width: 7rem; }
+.pim-admin .pim-problems { margin: var(--tonkago-space-1) 0 0; padding: 0; list-style: none; color: var(--tonkago-color-danger); }
