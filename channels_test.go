@@ -106,7 +106,7 @@ func TestChannelExport(t *testing.T) {
 	if strings.ReplaceAll(string(content), `" "`, " ") != want || err != nil {
 		t.Errorf("csv\n%q\n%v", content, err)
 	}
-	if table, err := importer.Read("a.csv", content, []string{"de", "en"}, ""); err != nil || len(table.Rows) != 3 {
+	if table, err := importer.Read(t.Context(), "a.csv", content, []string{"de", "en"}, ""); err != nil || len(table.Rows) != 3 {
 		t.Errorf("the import cannot read the export: %+v, %v", table, err)
 	}
 	content, err = export().json(context.Background(), host, true)

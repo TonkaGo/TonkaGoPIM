@@ -1,3 +1,10 @@
+## v0.2.0-beta.5
+
+Needs TonkaGoCore v0.2.0-beta.22 or later. Security fixes.
+
+- Excel files are read as a stream with fixed limits, at most 30 seconds. A prepared file of a few kilobytes could use gigabytes of memory or block the import for hours. Parts that the import does not need, for example pivot tables, are no longer unpacked.
+- The CSV export of a channel also protects against formulas after a comma, semicolon, tab or line break, which matters for spreadsheets with another list separator. The import removes the added apostrophes.
+
 ## v0.2.0-beta.4
 
 Needs TonkaGoCore v0.2.0-beta.19 or later. Adds the table `pim_channels`.

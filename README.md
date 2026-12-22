@@ -68,7 +68,7 @@ translated fields are changed in the object editor.
 | Excel | `.xlsx` and `.xlsm`, one visible sheet; formulas count with their stored result, macros are ignored |
 | JSON | a list of objects, or an object with one such list; `{"title": {"de": "…"}}` becomes one column per language |
 
-A file has at most 16 MB, 5000 rows and 200 columns.
+A file has at most 16 MB, 5000 rows and 200 columns, an Excel file at most 500 sheets.
 
 ## Columns
 
@@ -101,7 +101,7 @@ languages. Open a channel to see how complete the published objects are per
 language and what is missing.
 
 - Only published objects count, and only those that the user may view. Variants include the published values of their product.
-- The CSV file has a column `field.language` for each translated field, so the import can read it again. The columns `id`, `key` and `parent` identify the object. Texts that a spreadsheet would run as a formula start with an apostrophe.
+- The CSV file has a column `field.language` for each translated field, so the import can read it again. The columns `id`, `key` and `parent` identify the object. Texts that a spreadsheet would run as a formula get an apostrophe, which the import removes. Other programs can use the JSON file, it contains the texts unchanged.
 - Files and related objects are exported by path. An object that the user may not view stays an ID.
 - One file holds at most 64 MB. There is no public address: a download needs a Studio login with the right **Manage PIM**.
 
@@ -113,5 +113,5 @@ A channel is a setting of this bundle. Deleting it changes no object. Channels a
 go test ./...
 ```
 
-License: [LICENSE](LICENSE). Excel files are read with
+License: [LICENSE](LICENSE). Excel dates are converted with
 [excelize](https://github.com/xuri/excelize) (BSD-3-Clause).

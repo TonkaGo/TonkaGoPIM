@@ -4,6 +4,7 @@ package importer
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"errors"
@@ -16,7 +17,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/xuri/excelize/v2"
+	"github.com/TonkaGo/TonkaGoCore/bundle"
 	"golang.org/x/text/encoding/charmap"
 )
 
@@ -29,7 +30,6 @@ const (
 	// maxTableBytes counts every cell: an Excel file can repeat one long
 	// text in many cells.
 	maxTableBytes = 32 << 20
-	maxUnzipBytes = 128 << 20
 )
 
 // Sources of a table.
@@ -72,7 +72,7 @@ type Table struct {
 // Read parses a file. languages are the content languages: a JSON object
 // with only such keys becomes one column per language. sheet selects the
 // sheet of a workbook, empty takes the first one.
-func Read(name string, content []byte, languages []string, sheet string) (*Table, error) {
+func Read(ctx context.Context, name string, content []byte, languages []string, sheet string) (*Table, error) {
 	if len(content) == 0 {
 		return nil, problem("The file is empty.")
 	}
@@ -85,7 +85,7 @@ func Read(name string, content []byte, languages []string, sheet string) (*Table
 	case ".csv", ".txt", ".tsv":
 		table, err = readCSV(content)
 	case ".xlsx", ".xlsm":
-		table, err = readXLSX(content, sheet)
+		table, err = readXLSX(ctx, content, sheet)
 	case ".json":
 		table, err = readJSON(content, languages)
 	default:
@@ -187,21 +187,14 @@ func readCSV(content []byte) (*Table, error) {
 		}
 		number, _ := reader.FieldPos(0)
 		for i, cell := range cells {
-			cells[i] = restoreFormula(cell)
+			// The export of the Studio protects texts that a spreadsheet would
+			// run as a formula.
+			cells[i] = bundle.CSVValue(cell)
 		}
 		if err := builder.line(number, cells); err != nil {
 			return nil, err
 		}
 	}
-}
-
-// restoreFormula removes the apostrophe that the CSV export of the Studio
-// puts before a text that a spreadsheet would run as a formula.
-func restoreFormula(cell string) string {
-	if len(cell) > 1 && cell[0] == '\'' && strings.ContainsRune("=+-@\t\r", rune(cell[1])) {
-		return cell[1:]
-	}
-	return cell
 }
 
 // decodeText reads UTF-8, UTF-16 with a byte order mark and, for files of
@@ -257,58 +250,6 @@ func delimiter(text string) rune {
 		}
 	}
 	return best
-}
-
-func readXLSX(content []byte, sheet string) (*Table, error) {
-	unreadable := problem("The Excel file cannot be read. Save it again as XLSX without a password.")
-	book, err := excelize.OpenReader(bytes.NewReader(content), excelize.Options{
-		RawCellValue: true, UnzipSizeLimit: maxUnzipBytes, UnzipXMLSizeLimit: maxUnzipBytes,
-	})
-	if err != nil {
-		return nil, unreadable
-	}
-	defer func() { _ = book.Close() }()
-	table := &Table{Source: SourceXLSX}
-	for _, name := range book.GetSheetList() {
-		if visible, err := book.GetSheetVisible(name); err == nil && visible {
-			table.Sheets = append(table.Sheets, name)
-		}
-	}
-	if len(table.Sheets) == 0 {
-		return nil, unreadable
-	}
-	table.Sheet = table.Sheets[0]
-	if sheet != "" {
-		if !slices.Contains(table.Sheets, sheet) {
-			return nil, problem("The sheet %s does not exist.", sheet)
-		}
-		table.Sheet = sheet
-	}
-	if properties, err := book.GetWorkbookProps(); err == nil && properties.Date1904 != nil {
-		table.Date1904 = *properties.Date1904
-	}
-	rows, err := book.Rows(table.Sheet)
-	if err != nil {
-		return nil, unreadable
-	}
-	defer func() { _ = rows.Close() }()
-	builder := tableBuilder{table: table}
-	for number := 1; rows.Next(); number++ {
-		cells, err := rows.Columns()
-		if err != nil {
-			return nil, unreadable
-		}
-		for i, cell := range cells {
-			cells[i] = plainNumber(cell)
-		}
-		if err := builder.line(number, cells); err != nil {
-			return nil, err
-		}
-	}
-	if rows.Error() != nil {
-		return nil, unreadable
-	}
-	return builder.finish(), nil
 }
 
 // plainNumber writes a number that the workbook stores with an exponent,

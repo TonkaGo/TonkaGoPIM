@@ -391,16 +391,20 @@ func (e *exporter) cell(ctx context.Context, data map[string]any, field bundle.C
 	return value, nil
 }
 
-// csvText is the form that the import reads again.
+// csvText is the form that the import reads again. A spreadsheet does not run
+// it as a formula.
 func csvText(value any) string {
+	if number, ok := value.(json.Number); ok {
+		return number.String()
+	}
+	return bundle.CSVText(csvValue(value))
+}
+
+func csvValue(value any) string {
 	switch v := value.(type) {
 	case nil:
 		return ""
 	case string:
-		// A spreadsheet must not run a text as a formula.
-		if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
-			return "'" + v
-		}
 		return v
 	case json.Number:
 		return v.String()
@@ -410,7 +414,7 @@ func csvText(value any) string {
 		if !slices.ContainsFunc(v, func(item any) bool { _, nested := item.(map[string]any); return nested }) {
 			parts := make([]string, 0, len(v))
 			for _, item := range v {
-				parts = append(parts, csvText(item))
+				parts = append(parts, csvValue(item))
 			}
 			return strings.Join(parts, "|")
 		}
@@ -438,7 +442,7 @@ func (e *exporter) csv(ctx context.Context, imports importHost, onlyComplete boo
 	}
 	_ = writer.Write(header)
 	err := e.walk(ctx, imports, onlyComplete, func(object bundle.Object) error {
-		record := []string{strconv.FormatInt(object.ID, 10), csvText(object.Key), parentPath(object.Path)}
+		record := []string{strconv.FormatInt(object.ID, 10), csvText(object.Key), csvText(parentPath(object.Path))}
 		for _, field := range e.fields {
 			for _, language := range e.languages {
 				value, err := e.cell(ctx, object.Data, field, language)

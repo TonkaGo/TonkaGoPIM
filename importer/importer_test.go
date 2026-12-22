@@ -38,7 +38,7 @@ func TestReadText(t *testing.T) {
 		"json":         {"a.json", `[{"b":1.50,"a":{"de":"x","en":null}},{"c":[1,2],"b":true,"d":{"x":1}}]`, "b|a.de|a.en|c|d\n1:1.50|x|||\n2:true|||[1,2]|{\"x\":1}"},
 		"json wrapped": {"a.json", `{"total":1,"items":[{"a":"b"}]}`, "a\n1:b"},
 	} {
-		table, err := Read(test.file, []byte(test.content), []string{"de", "en"}, "")
+		table, err := Read(t.Context(), test.file, []byte(test.content), []string{"de", "en"}, "")
 		if err != nil || summary(table) != test.want {
 			t.Errorf("%s: %v\n%v\nwant\n%s", name, err, table, test.want)
 		}
@@ -62,7 +62,7 @@ func TestReadRefusesFiles(t *testing.T) {
 		"json scalar": {"a.json", `[1]`},
 		"json lists":  {"a.json", `{"a":[],"b":[]}`},
 	} {
-		_, err := Read(test.file, []byte(test.content), nil, "")
+		_, err := Read(t.Context(), test.file, []byte(test.content), nil, "")
 		var expected *Error
 		if !errors.As(err, &expected) {
 			t.Errorf("%s: error = %v", name, err)
@@ -101,7 +101,7 @@ func TestReadWorkbook(t *testing.T) {
 		_ = book.SetSheetRow("Second", "A2", &[]any{"b"})
 		_ = book.SetSheetVisible("Hidden", false)
 	})
-	table, err := Read("a.xlsx", content, nil, "")
+	table, err := Read(t.Context(), "a.xlsx", content, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,10 +115,10 @@ func TestReadWorkbook(t *testing.T) {
 	if err != nil || date != "2026-12-24T18:30:00" {
 		t.Fatalf("date = %v, %v", date, err)
 	}
-	if table, err = Read("a.xlsx", content, nil, "Second"); err != nil || summary(table) != "a\n2:b" {
+	if table, err = Read(t.Context(), "a.xlsx", content, nil, "Second"); err != nil || summary(table) != "a\n2:b" {
 		t.Fatalf("second = %v, %v", table, err)
 	}
-	if _, err = Read("a.xlsx", content, nil, "Hidden"); err == nil {
+	if _, err = Read(t.Context(), "a.xlsx", content, nil, "Hidden"); err == nil {
 		t.Fatal("hidden sheet was read")
 	}
 }
@@ -136,7 +136,7 @@ func TestReadWorkbookLimitsRepeatedText(t *testing.T) {
 	if len(content) > MaxFileBytes {
 		t.Fatal("the file itself is too large for this test")
 	}
-	if _, err := Read("a.xlsx", content, nil, ""); err == nil {
+	if _, err := Read(t.Context(), "a.xlsx", content, nil, ""); err == nil {
 		t.Fatal("repeated text passed the limit")
 	}
 }

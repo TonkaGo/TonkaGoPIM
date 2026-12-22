@@ -3,6 +3,7 @@ package tonkagopim
 import (
 	"bytes"
 	"cmp"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/TonkaGo/TonkaGoCore/bundle"
 	pimadmin "github.com/TonkaGo/TonkaGoPIM/admin"
@@ -302,7 +304,9 @@ func (b *pimBundle) serveRead(w http.ResponseWriter, r *http.Request) {
 	case <-r.Context().Done():
 		return
 	}
-	table, err := importer.Read(r.URL.Query().Get("name"), content, languages, r.URL.Query().Get("sheet"))
+	ctx, cancel := context.WithTimeout(r.Context(), maxReadTime)
+	defer cancel()
+	table, err := importer.Read(ctx, r.URL.Query().Get("name"), content, languages, r.URL.Query().Get("sheet"))
 	var problem *importer.Error
 	if errors.As(err, &problem) {
 		respondError(w, http.StatusBadRequest, fmt.Sprintf(t(problem.Text), problem.Args...))
@@ -314,6 +318,9 @@ func (b *pimBundle) serveRead(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, http.StatusOK, table)
 }
+
+// maxReadTime ends the reading of a file that takes too long.
+const maxReadTime = 30 * time.Second
 
 // serveImport checks or imports one batch of rows.
 func (b *pimBundle) serveImport(w http.ResponseWriter, r *http.Request) {
