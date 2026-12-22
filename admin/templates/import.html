@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TonkaGoPIM</title>
+  <link rel="stylesheet" href="/admin/plugin-ui.css">
+  <link rel="stylesheet" href="/admin/plugins/pim/static/pim.css">
+</head>
+<body class="plugin-page">
+  <header class="page-head">
+    <span class="page-head-icon"><span class="material-symbol" aria-hidden="true">upload_file</span></span>
+    <div class="page-head-titles">
+      <h1 class="page-head-title">{{ t "Import objects" }}</h1>
+      <span class="page-head-meta">PIM {{ .Version }}</span>
+    </div>
+  </header>
+  <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
+  <main class="plugin-body pim-admin"><div class="studio-page"><div class="plugin-stack">
+    <section class="studio-card">
+      <header><span class="material-symbol" aria-hidden="true">description</span><h2>{{ t "File" }}</h2></header>
+      <div class="plugin-inline">
+        <div class="studio-field">
+          <label for="class">{{ t "Class" }}</label>
+          <select id="class"></select>
+        </div>
+        <div class="studio-field">
+          <label for="file">{{ t "CSV, Excel or JSON file" }}</label>
+          <input id="file" type="file" accept=".csv,.txt,.tsv,.xlsx,.xlsm,.json">
+        </div>
+        <div class="studio-field" id="sheet-field" hidden>
+          <label for="sheet">{{ t "Sheet" }}</label>
+          <select id="sheet"></select>
+        </div>
+      </div>
+      <p class="hint">{{ t "The first row holds the column names. Nothing is saved until you start the import." }} {{ printf (t "At most %d MB and %d rows.") .MaxMB .MaxRows }}</p>
+      <p id="file-summary" class="hint" hidden></p>
+    </section>
+
+    <section class="studio-card" id="mapping-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">account_tree</span><h2>{{ t "Assign columns" }}</h2></header>
+      <div class="data-grid-wrap"><table class="data-grid">
+        <thead><tr><th>{{ t "Column" }}</th><th>{{ t "Example" }}</th><th>{{ t "Goes to" }}</th></tr></thead>
+        <tbody id="mapping"></tbody>
+      </table></div>
+      <p class="hint">{{ t "Empty cells change nothing. Separate several values with |. Give files and related objects by path or ID." }}</p>
+    </section>
+
+    <section class="studio-card" id="options-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">tune</span><h2>{{ t "Options" }}</h2></header>
+      <div class="plugin-inline">
+        <div class="studio-field">
+          <label for="match">{{ t "Recognise objects by" }}</label>
+          <select id="match"></select>
+        </div>
+        <div class="studio-field">
+          <label for="mode">{{ t "Rows" }}</label>
+          <select id="mode">
+            <option value="upsert">{{ t "Create and update" }}</option>
+            <option value="create">{{ t "Only create new objects" }}</option>
+            <option value="update">{{ t "Only update existing objects" }}</option>
+          </select>
+        </div>
+        <div class="studio-field" id="decimal-field">
+          <label for="decimal">{{ t "Decimal separator" }}</label>
+          <select id="decimal">
+            <option value=".">{{ t "Point (1.5)" }}</option>
+            <option value=",">{{ t "Comma (1,5)" }}</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <label for="parent">{{ t "Folder for new objects" }}</label>
+          <div class="pim-folder">
+            <input id="parent" type="text" value="/" autocomplete="off" spellcheck="false">
+            <button type="button" id="pick-parent" class="icon-button" title="{{ t "Choose folder" }}" aria-label="{{ t "Choose folder" }}"><span class="material-symbol" aria-hidden="true">folder_open</span></button>
+          </div>
+        </div>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="publish"> {{ t "Publish the imported objects" }}</label>
+      <div class="plugin-actions">
+        <button type="button" id="check" class="primary">{{ t "Check rows" }}</button>
+        <span class="hint">{{ t "The check runs all rules and changes nothing." }}</span>
+      </div>
+    </section>
+
+    <section class="studio-card" id="result-card" hidden>
+      <header><span class="material-symbol" aria-hidden="true">fact_check</span><h2 id="result-title">{{ t "Preview" }}</h2></header>
+      <div id="progress" class="pim-progress" hidden>
+        <div class="plugin-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+        <button type="button" id="cancel" class="is-small">{{ t "Cancel" }}</button>
+      </div>
+      <div class="plugin-toolbar">
+        <div id="counts" class="plugin-actions" role="group" aria-label="{{ t "Filter rows" }}"></div>
+        <button type="button" id="run" class="primary plugin-toolbar-end" hidden></button>
+      </div>
+      <div class="data-grid-wrap"><table class="data-grid">
+        <thead><tr><th>{{ t "Row" }}</th><th>{{ t "Result" }}</th><th>{{ t "Object" }}</th><th>{{ t "Details" }}</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table></div>
+      <button type="button" id="more" class="is-small" hidden>{{ t "Show more rows" }}</button>
+    </section>
+  </div></div></main>
+  <script type="application/json" id="pim-texts">{{ .Texts }}</script>
+  <script src="/admin/plugins/pim/static/import.js"></script>
+</body>
+</html>

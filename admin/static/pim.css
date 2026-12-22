@@ -1,0 +1,12 @@
+/* Only rules of this bundle: layout, colours and spacing come from
+   /admin/plugin-ui.css. */
+.pim-admin [hidden] { display: none; }
+.pim-admin .pim-folder { display: flex; gap: var(--tonkago-space-2); align-items: center; }
+.pim-admin .pim-folder input { flex: 1 1 auto; min-width: 0; }
+.pim-admin .pim-progress { display: flex; gap: var(--tonkago-space-3); align-items: center; }
+.pim-admin .pim-progress .plugin-progress { flex: 1 1 auto; }
+.pim-admin .pim-example { max-width: 26rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pim-admin #mapping select { width: 100%; min-width: 14rem; }
+.pim-admin #results td { white-space: normal; overflow-wrap: anywhere; }
+.pim-admin #results td:first-child { white-space: nowrap; }
+.pim-admin #results ul { margin: 0; padding: 0; list-style: none; }

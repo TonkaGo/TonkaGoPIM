@@ -1,0 +1,5 @@
+## v0.2.0-beta.1
+
+Needs TonkaGoCore v0.2.0-beta.15 or later.
+
+- Import of objects from CSV, Excel and JSON with column mapping, a check of every row and a preview.
