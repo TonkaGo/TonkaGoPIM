@@ -1,3 +1,7 @@
+## v0.3.0-beta.1
+
+Built and tested with Core v0.3.0-beta.1. Core, Skeleton and all bundles share this version number. No changes to the behaviour since the previous version.
+
 ## v0.2.0-beta.7
 
 The pages use the slim tab bar of the Studio editors. Tab names appear on hover, and every tab has its own link. Needs the Studio of Skeleton v0.2.0-beta.30 or later.
