@@ -1,3 +1,7 @@
+## v0.2.0-beta.7
+
+The pages use the slim tab bar of the Studio editors. Tab names appear on hover, and every tab has its own link. Needs the Studio of Skeleton v0.2.0-beta.30 or later.
+
 ## v0.2.0-beta.6
 
 - Skip decompression when a required Excel part declares more bytes than remain in the import budget. The streaming byte limit still applies.

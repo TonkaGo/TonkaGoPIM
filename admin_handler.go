@@ -143,7 +143,7 @@ func servePage(w http.ResponseWriter, r *http.Request, path string) {
 	var output bytes.Buffer
 	if err == nil {
 		err = page.Execute(&output, map[string]any{
-			"Version": Version, "Texts": template.JS(texts), "Page": current, "Pages": adminPages,
+			"Texts": template.JS(texts), "Page": current, "Pages": adminPages,
 			"MaxMB": importer.MaxFileBytes >> 20, "MaxRows": importer.MaxRows, "MaxVariants": maxVariants,
 		})
 	}

@@ -8,16 +8,12 @@
   <link rel="stylesheet" href="/admin/plugins/pim/static/pim.css">
 </head>
 <body class="plugin-page">
-  <header class="page-head">
-    <span class="page-head-icon"><span class="material-symbol" aria-hidden="true">{{ .Page.Icon }}</span></span>
-    <div class="page-head-titles">
-      <h1 class="page-head-title">{{ t .Page.Title }}</h1>
-      <span class="page-head-meta">PIM {{ .Version }}</span>
-    </div>
+  <header class="page-bar">
+    <h1 class="sr-only">PIM</h1>
+    <nav class="document-subnav" aria-label="PIM">
+      {{ range .Pages }}<a class="document-subnav-item{{ if eq $.Page.Key .Key }} document-subnav-item-active{{ end }}" href="{{ .Route }}" aria-label="{{ t .Title }}"{{ if eq $.Page.Key .Key }} aria-current="page"{{ end }}><span class="material-symbol" aria-hidden="true">{{ .Icon }}</span><span class="document-subnav-label">{{ t .Title }}</span></a>{{ end }}
+    </nav>
   </header>
-  <nav class="document-subnav document-subnav-labels-all" aria-label="PIM">
-    {{ range .Pages }}<a class="document-subnav-item{{ if eq $.Page.Key .Key }} document-subnav-item-active{{ end }}" href="{{ .Route }}"{{ if eq $.Page.Key .Key }} aria-current="page"{{ end }}><span class="material-symbol" aria-hidden="true">{{ .Icon }}</span> {{ t .Title }}</a>{{ end }}
-  </nav>
   <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
   <main class="plugin-body pim-admin"><div class="studio-page"><div class="plugin-stack">
 {{ template "content" . }}
