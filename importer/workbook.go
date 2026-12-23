@@ -128,6 +128,11 @@ func (b *workbookReader) scan(part string, visit func(xml.Token) error) error {
 	if file == nil {
 		return errUnreadable
 	}
+	// Reject a part that cannot fit before spending time decompressing it.
+	// partReader still checks actual bytes independently of the ZIP metadata.
+	if b.left < 0 || file.UncompressedSize64 > uint64(b.left) {
+		return errTooMuch
+	}
 	reader, err := file.Open()
 	if err != nil {
 		return err

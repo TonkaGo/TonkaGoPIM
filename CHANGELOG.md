@@ -1,3 +1,7 @@
+## v0.2.0-beta.6
+
+- Skip decompression when a required Excel part declares more bytes than remain in the import budget. The streaming byte limit still applies.
+
 ## v0.2.0-beta.5
 
 Needs TonkaGoCore v0.2.0-beta.22 or later. Security fixes.

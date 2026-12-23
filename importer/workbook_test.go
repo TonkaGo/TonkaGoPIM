@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"io"
@@ -41,6 +42,25 @@ func hostileBook(t *testing.T, sheets, strs string) []byte {
 		t.Fatal(err)
 	}
 	return buffer.Bytes()
+}
+
+func TestWorkbookPartBudget(t *testing.T) {
+	data := hostileBook(t, "", "")
+	archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	part := archive.File[0]
+	size := int64(part.UncompressedSize64)
+	book := workbookReader{ctx: t.Context(), parts: map[string]*zip.File{part.Name: part}, left: size - 1}
+	visit := func(xml.Token) error { return nil }
+	if err := book.scan(part.Name, visit); !errors.Is(err, errTooMuch) || book.left != size-1 {
+		t.Fatalf("over budget: err=%v, remaining=%d", err, book.left)
+	}
+	book.left = size
+	if err := book.scan(part.Name, visit); err != nil || book.left != 0 {
+		t.Fatalf("exact budget: err=%v, remaining=%d", err, book.left)
+	}
 }
 
 func TestHostileWorkbookStaysSmall(t *testing.T) {
