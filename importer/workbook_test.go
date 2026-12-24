@@ -130,7 +130,7 @@ func expectLimit(t *testing.T, name string, book []byte, megabytes uint64) {
 	close(done)
 	<-stopped
 	var limit *Error
-	if !errors.As(err, &limit) || limit == errUnreadable {
+	if !errors.As(err, &limit) || errors.Is(limit, errUnreadable) {
 		t.Errorf("%s = %v", name, err)
 	}
 	t.Logf("%s: %v, peak %d MB", name, took.Round(time.Millisecond), peak.Load())

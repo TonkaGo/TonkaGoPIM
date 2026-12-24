@@ -15,6 +15,7 @@ jobs:
   test:
     name: fmt, vet, tests, vulns
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16-bookworm
@@ -35,8 +36,14 @@ jobs:
           go-version-file: go.mod
       - name: Format
         run: test -z "$(gofmt -l .)"
+      - name: Modules are tidy
+        run: go mod tidy -diff
       - name: Vet
         run: go vet ./...
+      - name: Lint
+        uses: golangci/golangci-lint-action@4afd733a84b1f43292c63897423277bb7f4313a9 # v8
+        with:
+          version: v2.15.0
       - name: Tests
         run: go test -race ./...
       - name: Vulnerability check

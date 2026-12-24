@@ -1,0 +1,17 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - rowserrcheck
+    - sqlclosecheck
+  settings:
+    errorlint:
+      # A second %w would let a cause decide the HTTP status of an error.
+      errorf: false
+    rowserrcheck:
+      packages:
+        - database/sql
+        - github.com/jackc/pgx/v5
