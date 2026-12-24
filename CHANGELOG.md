@@ -1,3 +1,7 @@
+## v1.0.0-rc.1
+
+Release candidate for 1.0, built and tested with Core v1.0.0-rc.1. No changes to the behaviour since the previous version.
+
 ## v0.3.0-beta.1
 
 Built and tested with Core v0.3.0-beta.1. Core, Skeleton and all bundles share this version number. No changes to the behaviour since the previous version.
