@@ -1,3 +1,9 @@
+## 2026.12.0
+
+First stable version, together with Core and Studio 2026.12.0, which it needs.
+
+- [Versions](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/versions.md) now name the year and the month of a release. In `go.mod` this version is `v1.202612.0`.
+
 ## v1.0.0-rc.2
 
 - Built and tested with Core v1.0.0-rc.9 and Studio v1.0.0-rc.2.
