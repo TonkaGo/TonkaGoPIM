@@ -18,7 +18,7 @@ import (
 )
 
 // Version of the bundle, shown in the Studio.
-const Version = "1.0.0-rc.2"
+const Version = "2026.12.0"
 
 const (
 	adminRoute       = "/admin/plugins/pim"
@@ -30,8 +30,8 @@ var BundleManifest = tonkago.BundleManifest{
 	Key:               "pim",
 	Name:              "TonkaGoPIM",
 	Version:           Version,
-	MinCore:           "1.0.0-rc.9",
-	MinStudio:         "1.0.0-rc.2",
+	MinCore:           "2026.12.0",
+	MinStudio:         "2026.12.0",
 	Description:       "Product data for TonkaGo: import with preview, variants and output channels",
 	Permissions:       []string{permissionManage},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: permissionManage, Label: "Manage PIM"}},
