@@ -254,12 +254,7 @@ func (b *pimBundle) serveClasses(w http.ResponseWriter, r *http.Request) {
 }
 
 func matchable(fieldType string) bool {
-	for _, candidate := range matchTypes {
-		if candidate == fieldType {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(matchTypes, fieldType)
 }
 
 func languageCodes(r *http.Request, host bundle.Host) ([]string, error) {
@@ -284,8 +279,7 @@ func (b *pimBundle) serveRead(w http.ResponseWriter, r *http.Request) {
 	}
 	t := bundle.Translator(r)
 	content, err := io.ReadAll(http.MaxBytesReader(w, r.Body, importer.MaxFileBytes))
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
+	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		respondError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf(t("The file is larger than %d MB."), importer.MaxFileBytes>>20))
 		return
 	}
@@ -307,8 +301,7 @@ func (b *pimBundle) serveRead(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), maxReadTime)
 	defer cancel()
 	table, err := importer.Read(ctx, r.URL.Query().Get("name"), content, languages, r.URL.Query().Get("sheet"))
-	var problem *importer.Error
-	if errors.As(err, &problem) {
+	if problem, ok := errors.AsType[*importer.Error](err); ok {
 		respondError(w, http.StatusBadRequest, fmt.Sprintf(t(problem.Text), problem.Args...))
 		return
 	}
@@ -342,8 +335,7 @@ func (b *pimBundle) serveImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	j, err := newJob(r.Context(), imports, access, request, languages, t)
-	var refused textError
-	if errors.As(err, &refused) {
+	if refused, ok := errors.AsType[textError](err); ok {
 		respondError(w, http.StatusBadRequest, refused.text)
 		return
 	}

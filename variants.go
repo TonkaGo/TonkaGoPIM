@@ -166,8 +166,7 @@ func (b *pimBundle) variantCaller(w http.ResponseWriter, r *http.Request) (bundl
 
 // refused answers a request that ended with an error.
 func refused(w http.ResponseWriter, r *http.Request, err error) {
-	var text textError
-	if errors.As(err, &text) {
+	if text, ok := errors.AsType[textError](err); ok {
 		respondError(w, http.StatusBadRequest, text.text)
 		return
 	}

@@ -178,8 +178,7 @@ func readCSV(content []byte) (*Table, error) {
 		if errors.Is(err, io.EOF) {
 			return builder.finish(), nil
 		}
-		var invalid *csv.ParseError
-		if errors.As(err, &invalid) {
+		if invalid, ok := errors.AsType[*csv.ParseError](err); ok {
 			return nil, problem("Line %d of the CSV file has a wrong quotation mark.", invalid.Line)
 		}
 		if err != nil {

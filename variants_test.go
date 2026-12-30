@@ -35,17 +35,17 @@ func (h *variantFake) ClassDetail(context.Context, bundle.Access, int64) (*bundl
 func (h *variantFake) ObjectState(_ context.Context, _ bundle.Access, id int64) (*bundle.ObjectState, error) {
 	switch id {
 	case 10:
-		return &bundle.ObjectState{Object: bundle.Object{ID: 10, Key: "tent", Path: "/tent", ClassKey: "product", Published: !h.draft, Data: map[string]any{"price": 5, "erp": "secret"}}}, nil
+		return &bundle.ObjectState{ID: 10, Key: "tent", Path: "/tent", ClassKey: "product", Published: !h.draft, Data: map[string]any{"price": 5, "erp": "secret"}}, nil
 	case 11:
-		return &bundle.ObjectState{Object: bundle.Object{ID: 11, ClassKey: "product"}, Inherits: true}, nil
+		return &bundle.ObjectState{ID: 11, ClassKey: "product", Inherits: true}, nil
 	}
 	return nil, nil
 }
 
 func (h *variantFake) ChildStates(context.Context, bundle.Access, int64) ([]bundle.ObjectState, error) {
 	return []bundle.ObjectState{
-		{Object: bundle.Object{ID: 11, Key: "tent-s", ClassKey: "product", Data: map[string]any{"size": "s", "price": 5, "erp": "x"}}, Inherits: true, Own: map[string]any{"size": "s"}},
-		{Object: bundle.Object{ID: 12, ClassKey: "product"}},
+		{ID: 11, Key: "tent-s", ClassKey: "product", Data: map[string]any{"size": "s", "price": 5, "erp": "x"}, Inherits: true, Own: map[string]any{"size": "s"}},
+		{ID: 12, ClassKey: "product"},
 	}, nil
 }
 
