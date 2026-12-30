@@ -9,7 +9,7 @@ leaves them as they are.
 
 ## Install
 
-Needs TonkaGoCore v0.2.0-beta.15 or later.
+Needs Core v1.0.0-rc.9 or later.
 
 1. Register the bundle in `cmd/tonkago/main.go` and rebuild the application:
 
