@@ -63,8 +63,7 @@ func TestReadRefusesFiles(t *testing.T) {
 		"json lists":  {"a.json", `{"a":[],"b":[]}`},
 	} {
 		_, err := Read(t.Context(), test.file, []byte(test.content), nil, "")
-		var expected *Error
-		if !errors.As(err, &expected) {
+		if _, ok := errors.AsType[*Error](err); !ok {
 			t.Errorf("%s: error = %v", name, err)
 		}
 	}
@@ -189,8 +188,7 @@ func TestValue(t *testing.T) {
 	} {
 		value, err := test.format.Value(test.fieldType, test.cell)
 		if test.want == "" {
-			var expected *Error
-			if !errors.As(err, &expected) {
+			if _, ok := errors.AsType[*Error](err); !ok {
 				t.Errorf("%s %q = %v, want a refusal", test.fieldType, test.cell, value)
 			}
 			continue

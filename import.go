@@ -352,8 +352,7 @@ func problemsOf(translate func(string) string, outcome bundle.ObjectImportResult
 // message translates an error of the file or of the core. The core puts
 // the kind of the error before its text.
 func message(translate func(string) string, err error) string {
-	var own *importer.Error
-	if errors.As(err, &own) {
+	if own, ok := errors.AsType[*importer.Error](err); ok {
 		return fmt.Sprintf(translate(own.Text), own.Args...)
 	}
 	if errors.Is(err, bundle.ErrForbidden) {
