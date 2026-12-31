@@ -11,19 +11,21 @@ leaves them as they are.
 
 Needs Core 2026.12.0 or later.
 
-1. Register the bundle in `cmd/tonkago/main.go` and rebuild the application:
+In a project that started from the [Skeleton](https://github.com/TonkaGo/skeleton):
 
-   ```go
-   import pim "github.com/TonkaGo/TonkaGoPIM"
+```bash
+tonkago require pim
+bash scripts/update.sh
+```
 
-   tonkago.Run(os.Args[1:], os.Stdout,
-   	tonkago.WithBundle(pim.Bundle()),
-   )
-   ```
+The [project tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md) adds the matching version, registers the bundle and prepares
+its database.
 
-2. Run `tonkago translations install`.
-3. Give a role the right `pim.manage` under **Roles & rights**. The role also needs
-   the rights to create, save and publish objects in the folders it imports into.
+Without this tool, register `pim.Bundle()` from
+`github.com/TonkaGo/TonkaGoPIM` with `tonkago.WithBundle` and run `tonkago translations install`.
+
+Then give a role the right `pim.manage` under **Roles & rights**. The role also needs
+the rights to create, save and publish objects in the folders it imports into.
 
 The pages are under **Structure > Product import** and **Structure > Product variants**.
 
