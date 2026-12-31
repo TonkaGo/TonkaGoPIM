@@ -144,7 +144,7 @@ func servePage(w http.ResponseWriter, r *http.Request, path string) {
 	if err == nil {
 		err = page.Execute(&output, map[string]any{
 			"Texts": template.JS(texts), "Page": current, "Pages": adminPages,
-			"MaxMB": importer.MaxFileBytes >> 20, "MaxRows": importer.MaxRows, "MaxVariants": maxVariants,
+			"MaxMB": importer.MaxFileBytes >> 20, "MaxBytes": importer.MaxFileBytes, "MaxRows": importer.MaxRows, "MaxVariants": maxVariants,
 		})
 	}
 	if err != nil {

@@ -96,7 +96,7 @@
     var body = el("mapping");
     body.replaceChildren();
     state.table.columns.forEach(function (name, index) {
-      var select = node("select", { "aria-label": t("Target of column %s", name || index + 1) });
+      var select = node("select", { "data-studio-select": "", "aria-label": t("Target of column %s", name || index + 1) });
       fillSelect(select, options);
       var guess = Object.prototype.hasOwnProperty.call(known, plain(name)) ? known[plain(name)] : "";
       if (guess && !used[guess]) { select.value = guess; used[guess] = true; }

@@ -1,3 +1,8 @@
+## 2026.12.1
+
+- **Import**: drop the file or select it. Name and size are shown, a wrong type or a file above the limit is refused at once. The server checks both as before.
+- The selects of the import and the output channels use the component of the Studio.
+
 ## 2026.12.0
 
 First stable version, together with Core and Studio 2026.12.0, which it needs.

@@ -31,7 +31,8 @@ The pages are under **Structure > Product import** and **Structure > Product var
 
 ## Import a file
 
-1. Choose the class and the file. The first row holds the column names.
+1. Choose the class and drop the file into the field, or select it. The first row holds
+   the column names. A wrong type or a file above the limit is refused at once.
 2. Assign the columns. Columns named like a field are assigned already, for a
    translated field also with the language: `title.de` or `Title de`.
 3. Choose how existing objects are recognised: by folder and key, by ID or by the
