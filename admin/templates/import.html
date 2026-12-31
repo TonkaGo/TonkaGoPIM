@@ -1,19 +1,20 @@
 {{ define "content" }}
+  <script type="module" src="/admin/plugin-ui/controls-v1.js"></script>
     <section class="studio-card">
       <header><span class="material-symbol" aria-hidden="true">description</span><h2>{{ t "File" }}</h2></header>
       <div class="plugin-inline">
         <div class="studio-field">
           <label for="class">{{ t "Class" }}</label>
-          <select id="class"></select>
-        </div>
-        <div class="studio-field">
-          <label for="file">{{ t "CSV, Excel or JSON file" }}</label>
-          <input id="file" type="file" accept=".csv,.txt,.tsv,.xlsx,.xlsm,.json">
+          <select data-studio-select id="class"></select>
         </div>
         <div class="studio-field" id="sheet-field" hidden>
           <label for="sheet">{{ t "Sheet" }}</label>
-          <select id="sheet"></select>
+          <select data-studio-select id="sheet"></select>
         </div>
+      </div>
+      <div class="studio-field">
+        <label for="file">{{ t "CSV, Excel or JSON file" }}</label>
+        <input id="file" type="file" data-studio-file data-max-bytes="{{ .MaxBytes }}" accept=".csv,.txt,.tsv,.xlsx,.xlsm,.json">
       </div>
       <p class="hint">{{ t "The first row holds the column names. Nothing is saved until you start the import." }} {{ printf (t "At most %d MB and %d rows.") .MaxMB .MaxRows }}</p>
       <p id="file-summary" class="hint" hidden></p>
@@ -33,11 +34,11 @@
       <div class="plugin-inline">
         <div class="studio-field">
           <label for="match">{{ t "Recognise objects by" }}</label>
-          <select id="match"></select>
+          <select data-studio-select id="match"></select>
         </div>
         <div class="studio-field">
           <label for="mode">{{ t "Rows" }}</label>
-          <select id="mode">
+          <select data-studio-select id="mode">
             <option value="upsert">{{ t "Create and update" }}</option>
             <option value="create">{{ t "Only create new objects" }}</option>
             <option value="update">{{ t "Only update existing objects" }}</option>
@@ -45,7 +46,7 @@
         </div>
         <div class="studio-field" id="decimal-field">
           <label for="decimal">{{ t "Decimal separator" }}</label>
-          <select id="decimal">
+          <select data-studio-select id="decimal">
             <option value=".">{{ t "Point (1.5)" }}</option>
             <option value=",">{{ t "Comma (1,5)" }}</option>
           </select>

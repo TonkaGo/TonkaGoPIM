@@ -1,4 +1,5 @@
 {{ define "content" }}
+  <script type="module" src="/admin/plugin-ui/controls-v1.js"></script>
     <section class="studio-card">
       <header><span class="material-symbol" aria-hidden="true">output</span><h2>{{ t "Output channels" }}</h2></header>
       <p class="hint">{{ t "A channel says which fields and languages an output needs, for example a web shop or a printed catalog. It shows what is missing and exports the published objects." }}</p>
@@ -14,7 +15,7 @@
       <header><span class="material-symbol" aria-hidden="true">edit</span><h2 id="edit-title"></h2></header>
       <div class="plugin-inline">
         <label class="studio-field"><span>{{ t "Name" }}</span><input type="text" id="name" maxlength="100" autocomplete="off"></label>
-        <label class="studio-field"><span>{{ t "Class" }}</span><select id="class"></select></label>
+        <label class="studio-field"><span>{{ t "Class" }}</span><select data-studio-select id="class"></select></label>
       </div>
       <div class="studio-field" id="languages-field"><span>{{ t "Languages" }}</span><div id="languages" class="pim-options"></div></div>
       <div class="data-grid-wrap"><table class="data-grid">
