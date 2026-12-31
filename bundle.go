@@ -18,7 +18,7 @@ import (
 )
 
 // Version of the bundle, shown in the Studio.
-const Version = "2026.12.1"
+const Version = "2026.12.2-beta"
 
 const (
 	adminRoute       = "/admin/plugins/pim"
