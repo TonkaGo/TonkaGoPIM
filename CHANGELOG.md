@@ -1,3 +1,7 @@
+## 2026.12.2-beta
+
+- **Variants**: messages appear as a popup of the Studio.
+
 ## 2026.12.1
 
 - **Import**: drop the file or select it. Name and size are shown, a wrong type or a file above the limit is refused at once. The server checks both as before.
